@@ -796,10 +796,13 @@ function setupEventListeners() {
 
   // Open Dashboard in Full Tab
   elements.btnOpenDashboard.addEventListener('click', () => {
-    if (chrome.runtime && chrome.runtime.openOptionsPage) {
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.openOptionsPage) {
       chrome.runtime.openOptionsPage();
     } else {
-      window.open(chrome.runtime.getURL('dashboard/dashboard.html'), '_blank');
+      const url = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL)
+        ? chrome.runtime.getURL('dashboard/dashboard.html')
+        : '../dashboard/dashboard.html';
+      window.open(url, '_blank');
     }
   });
 

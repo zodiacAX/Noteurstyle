@@ -19,13 +19,51 @@ const DEFAULT_SETTINGS = {
   autoAttachTab: true
 };
 
+const isChromeStorageAvailable = typeof chrome !== 'undefined' && Boolean(chrome.storage) && Boolean(chrome.storage.local);
+
+const storage = {
+  async get(keys) {
+    if (isChromeStorageAvailable) {
+      return await chrome.storage.local.get(keys);
+    }
+    const res = {};
+    const keyArr = Array.isArray(keys) ? keys : (typeof keys === 'string' ? [keys] : Object.keys(keys || {}));
+    keyArr.forEach(k => {
+      try {
+        const val = localStorage.getItem(k);
+        if (val !== null) res[k] = JSON.parse(val);
+      } catch (e) {}
+    });
+    return res;
+  },
+  async set(items) {
+    if (isChromeStorageAvailable) {
+      await chrome.storage.local.set(items);
+      return;
+    }
+    Object.entries(items).forEach(([k, v]) => {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+      } catch (e) {}
+    });
+  },
+  async remove(keys) {
+    if (isChromeStorageAvailable) {
+      await chrome.storage.local.remove(keys);
+      return;
+    }
+    const keyArr = Array.isArray(keys) ? keys : [keys];
+    keyArr.forEach(k => localStorage.removeItem(k));
+  }
+};
+
 /**
  * Fetch all notes from chrome.storage.local
  * @returns {Promise<Array>}
  */
 export async function getNotes() {
   try {
-    const result = await chrome.storage.local.get(STORAGE_KEYS.NOTES);
+    const result = await storage.get(STORAGE_KEYS.NOTES);
     const notes = result[STORAGE_KEYS.NOTES] || [];
     return Array.isArray(notes) ? notes : [];
   } catch (error) {
@@ -82,7 +120,7 @@ export async function saveNote(noteData) {
     notes.unshift(updatedNote);
   }
 
-  await chrome.storage.local.set({ [STORAGE_KEYS.NOTES]: notes });
+  await storage.set({ [STORAGE_KEYS.NOTES]: notes });
   await updateExtensionBadge(notes.length);
   return updatedNote;
 }
@@ -118,7 +156,7 @@ export async function deleteNote(id) {
   if (index === -1) return null;
 
   const [deletedNote] = notes.splice(index, 1);
-  await chrome.storage.local.set({ 
+  await storage.set({ 
     [STORAGE_KEYS.NOTES]: notes,
     [STORAGE_KEYS.LAST_DELETED]: deletedNote
   });
@@ -131,13 +169,13 @@ export async function deleteNote(id) {
  * @returns {Promise<Object|null>} Restored note
  */
 export async function undoDeleteNote() {
-  const result = await chrome.storage.local.get(STORAGE_KEYS.LAST_DELETED);
+  const result = await storage.get(STORAGE_KEYS.LAST_DELETED);
   const noteToRestore = result[STORAGE_KEYS.LAST_DELETED];
   if (!noteToRestore) return null;
 
   const notes = await getNotes();
   notes.unshift(noteToRestore);
-  await chrome.storage.local.set({
+  await storage.set({
     [STORAGE_KEYS.NOTES]: notes,
     [STORAGE_KEYS.LAST_DELETED]: null
   });
@@ -157,7 +195,7 @@ export async function togglePin(id) {
 
   note.isPinned = !note.isPinned;
   note.updatedAt = Date.now();
-  await chrome.storage.local.set({ [STORAGE_KEYS.NOTES]: notes });
+  await storage.set({ [STORAGE_KEYS.NOTES]: notes });
   return note;
 }
 
@@ -186,7 +224,7 @@ export async function toggleChecklistItem(noteId, lineIndex) {
 
   note.content = lines.join('\n');
   note.updatedAt = Date.now();
-  await chrome.storage.local.set({ [STORAGE_KEYS.NOTES]: notes });
+  await storage.set({ [STORAGE_KEYS.NOTES]: notes });
   return note;
 }
 
@@ -210,7 +248,7 @@ export async function getAllTags() {
  * @param {Object} draft 
  */
 export async function saveDraft(draft) {
-  await chrome.storage.local.set({ [STORAGE_KEYS.DRAFT]: draft });
+  await storage.set({ [STORAGE_KEYS.DRAFT]: draft });
 }
 
 /**
@@ -218,7 +256,7 @@ export async function saveDraft(draft) {
  * @returns {Promise<Object|null>}
  */
 export async function getDraft() {
-  const result = await chrome.storage.local.get(STORAGE_KEYS.DRAFT);
+  const result = await storage.get(STORAGE_KEYS.DRAFT);
   return result[STORAGE_KEYS.DRAFT] || null;
 }
 
@@ -226,7 +264,7 @@ export async function getDraft() {
  * Clear composer draft
  */
 export async function clearDraft() {
-  await chrome.storage.local.remove(STORAGE_KEYS.DRAFT);
+  await storage.remove(STORAGE_KEYS.DRAFT);
 }
 
 /**
@@ -234,7 +272,7 @@ export async function clearDraft() {
  * @returns {Promise<Object>}
  */
 export async function getSettings() {
-  const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+  const result = await storage.get(STORAGE_KEYS.SETTINGS);
   return { ...DEFAULT_SETTINGS, ...(result[STORAGE_KEYS.SETTINGS] || {}) };
 }
 
@@ -246,7 +284,7 @@ export async function getSettings() {
 export async function updateSettings(newSettings) {
   const current = await getSettings();
   const updated = { ...current, ...newSettings };
-  await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: updated });
+  await storage.set({ [STORAGE_KEYS.SETTINGS]: updated });
   return updated;
 }
 
@@ -324,7 +362,7 @@ export async function importNotesFromJson(jsonString) {
     addedCount++;
   }
 
-  await chrome.storage.local.set({ [STORAGE_KEYS.NOTES]: existingNotes });
+  await storage.set({ [STORAGE_KEYS.NOTES]: existingNotes });
   await updateExtensionBadge(existingNotes.length);
   return { imported: addedCount, total: existingNotes.length };
 }
