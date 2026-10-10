@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteCraft - Notes Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="theme-dark">
+  <div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h2>NoteCraft</h2>
+          <span>Knowledge Hub</span>
+        </div>
+      </div>
+
+      <!-- Quick New Note Button -->
+      <button id="btnNewNoteModal" class="btn-create-note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New Note</span>
+      </button>
+
+      <!-- Navigation Views -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">VIEWS</div>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">All Notes</span>
+          <span id="badgeAllCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-filter="pinned">
+          <span class="nav-icon">⭐</span>
+          <span class="nav-label">Pinned Notes</span>
+          <span id="badgePinnedCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-filter="webclips">
+          <span class="nav-icon">🌐</span>
+          <span class="nav-label">Web Clips</span>
+          <span id="badgeClipsCount" class="nav-badge">0</span>
+        </button>
+
+        <div class="nav-section-title">TAGS</div>
+        <div id="sidebarTagsList" class="sidebar-tags-container">
+          <!-- Dynamic tags injected via JS -->
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer / Backup & Sync -->
+      <div class="sidebar-footer">
+        <div class="footer-actions">
+          <button id="btnExportMenu" class="btn-sidebar-footer" title="Export Backup">
+            <span>📥 Export</span>
+          </button>
+          <label class="btn-sidebar-footer file-upload-label" title="Import JSON Backup">
+            <span>📤 Import</span>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;">
+          </label>
+        </div>
+        <div class="theme-row">
+          <span>Dark Mode</span>
+          <button id="btnToggleTheme" class="btn-toggle-switch" aria-label="Toggle Theme">
+            <span class="switch-ball"></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Action Bar -->
+      <header class="top-bar">
+        <div class="search-container">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input 
+            type="text" 
+            id="dashSearchInput" 
+            placeholder="Search notes, tags, or links across your entire library..." 
+            autocomplete="off"
+          >
+          <button id="btnDashClearSearch" class="btn-clear-dash-search" style="display: none;">×</button>
+        </div>
+
+        <div class="top-bar-controls">
+          <!-- Sort Dropdown -->
+          <div class="dropdown-wrap">
+            <select id="sortSelect" class="dash-select">
+              <option value="updated">Recently Updated</option>
+              <option value="created">Recently Created</option>
+              <option value="title">Alphabetical (A-Z)</option>
+            </select>
+          </div>
+
+          <!-- View Layout Toggle (Grid vs List) -->
+          <div class="layout-toggle-group">
+            <button id="btnLayoutGrid" class="btn-layout-toggle active" title="Grid View">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </button>
+            <button id="btnLayoutList" class="btn-layout-toggle" title="List View">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Stats Overview Row -->
+      <section class="stats-banner">
+        <div class="stat-card">
+          <div class="stat-label">Total Notes</div>
+          <div id="statTotalNotes" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pinned Notes</div>
+          <div id="statPinnedNotes" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Web Clips</div>
+          <div id="statWebClips" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Words Stored</div>
+          <div id="statTotalWords" class="stat-value">0</div>
+        </div>
+      </section>
+
+      <!-- Active Filter Banner -->
+      <div class="active-filter-header">
+        <h3 id="currentViewTitle">All Notes</h3>
+        <span id="currentViewSub" class="view-subtitle">Displaying 0 notes</span>
+      </div>
+
+      <!-- Notes Container (Grid or List layout) -->
+      <div id="dashboardNotesContainer" class="notes-display-grid">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="dashEmptyState" class="dash-empty-state" style="display: none;">
+        <div class="empty-glow-icon">📝</div>
+        <h3 id="dashEmptyTitle">No notes available</h3>
+        <p id="dashEmptyDesc">Click "New Note" in the sidebar to write your thoughts or clip web content.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Note Editor Modal -->
+  <div id="noteModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalHeaderTitle">Edit Note</h3>
+        <button id="btnModalClose" class="btn-modal-close" title="Close (Esc)">×</button>
+      </div>
+
+      <div class="modal-body">
+        <input 
+          type="text" 
+          id="modalTitleInput" 
+          class="modal-title-input" 
+          placeholder="Note title..." 
+          autocomplete="off"
+        >
+
+        <!-- Formatting Toolbar -->
+        <div class="modal-toolbar">
+          <button type="button" class="btn-modal-tool" data-action="bold"><b>B</b></button>
+          <button type="button" class="btn-modal-tool" data-action="italic"><i>I</i></button>
+          <button type="button" class="btn-modal-tool" data-action="checklist">☑ Checklist</button>
+          <button type="button" class="btn-modal-tool" data-action="bullet">• Bullet</button>
+          <button type="button" class="btn-modal-tool" data-action="quote">” Quote</button>
+          <button type="button" class="btn-modal-tool" data-action="code">&lt;&gt; Code</button>
+          <button type="button" class="btn-modal-tool" data-action="link">🔗 Link</button>
+        </div>
+
+        <textarea 
+          id="modalContentInput" 
+          class="modal-content-textarea" 
+          placeholder="Write your note in Markdown..." 
+          rows="10"
+        ></textarea>
+
+        <!-- Metadata & Color Bar -->
+        <div class="modal-options-row">
+          <div class="modal-color-picker" id="modalColorGroup">
+            <span class="label-text">Color:</span>
+            <button type="button" class="color-dot color-indigo active" data-color="indigo"></button>
+            <button type="button" class="color-dot color-slate" data-color="slate"></button>
+            <button type="button" class="color-dot color-emerald" data-color="emerald"></button>
+            <button type="button" class="color-dot color-amber" data-color="amber"></button>
+            <button type="button" class="color-dot color-rose" data-color="rose"></button>
+            <button type="button" class="color-dot color-cyan" data-color="cyan"></button>
+            <button type="button" class="color-dot color-purple" data-color="purple"></button>
+          </div>
+
+          <label class="modal-pin-label">
+            <input type="checkbox" id="modalPinCheck">
+            <span>Pin Note 📌</span>
+          </label>
+        </div>
+
+        <!-- Tags Row -->
+        <div class="modal-tags-row">
+          <div id="modalTagsContainer" class="modal-tags-container"></div>
+          <input type="text" id="modalTagInput" placeholder="+ Add tag (Enter)" autocomplete="off">
+        </div>
+
+        <!-- Web Source Link Display if present -->
+        <div id="modalSourceGroup" class="modal-source-group" style="display: none;">
+          <span class="source-label">Web Source:</span>
+          <a id="modalSourceLink" href="" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnModalDelete" class="btn-modal-danger" type="button">Delete Note</button>
+        <div class="modal-footer-right">
+          <button id="btnModalCancel" class="btn-modal-ghost" type="button">Cancel</button>
+          <button id="btnModalSave" class="btn-modal-primary" type="button">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Options Modal -->
+  <div id="exportModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card small-modal">
+      <div class="modal-header">
+        <h3>Export Your Notes</h3>
+        <button id="btnExportModalClose" class="btn-modal-close">×</button>
+      </div>
+      <div class="modal-body export-choices">
+        <p>Choose an export format for your library:</p>
+        <button id="btnExportJson" class="export-option-card">
+          <div class="export-icon">📦</div>
+          <div class="export-desc">
+            <strong>JSON Backup (Recommended)</strong>
+            <span>Complete backup of notes, timestamps, tags, and settings. Can be re-imported anytime.</span>
+          </div>
+        </button>
+        <button id="btnExportMarkdown" class="export-option-card">
+          <div class="export-icon">📄</div>
+          <div class="export-desc">
+            <strong>Markdown Document (.md)</strong>
+            <span>Formatted text with titles, metadata, checklists, and web sources for Obsidian/Notion.</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="dashToastContainer" class="dash-toast-container"></div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

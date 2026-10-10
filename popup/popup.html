@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteCraft</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="theme-dark">
+  <div id="app" class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>NoteCraft</h1>
+          <span id="headerNotesCount" class="notes-count-badge">0 notes</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- New Note Toggle -->
+        <button id="btnToggleComposer" class="btn-icon primary" title="Compose New Note (N)" aria-label="New Note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btnToggleTheme" class="btn-icon" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Open Dashboard Fullscreen -->
+        <button id="btnOpenDashboard" class="btn-icon" title="Open Full Dashboard in Tab" aria-label="Open Full Dashboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Note Composer Section -->
+    <section id="composerSection" class="composer-section is-open">
+      <div class="composer-card">
+        <!-- Current Tab Context Bar -->
+        <div id="tabContextBar" class="tab-context-bar" style="display: none;">
+          <div class="tab-context-info">
+            <img id="tabFavicon" class="tab-favicon" src="" alt="" style="display: none;">
+            <span id="tabTitle" class="tab-title">Current Webpage</span>
+          </div>
+          <button id="btnAttachTab" class="btn-pill-action" type="button">
+            <span class="icon-clip">📎</span>
+            <span id="btnAttachTabText">Attach Page</span>
+          </button>
+        </div>
+
+        <!-- Composer Inputs -->
+        <div class="composer-fields">
+          <input 
+            type="text" 
+            id="noteTitleInput" 
+            class="composer-title-input" 
+            placeholder="Title (optional)..." 
+            autocomplete="off"
+            maxlength="150"
+          >
+
+          <!-- Formatting Toolbar -->
+          <div class="composer-toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn-tool" data-action="bold" title="Bold (**text**)"><b>B</b></button>
+              <button type="button" class="btn-tool" data-action="italic" title="Italic (*text*)"><i>I</i></button>
+              <button type="button" class="btn-tool" data-action="checklist" title="Checklist (- [ ])">☑</button>
+              <button type="button" class="btn-tool" data-action="bullet" title="Bullet List (- text)">•</button>
+              <button type="button" class="btn-tool" data-action="quote" title="Quote (> text)">”</button>
+              <button type="button" class="btn-tool" data-action="code" title="Code (`code`)">&lt;&gt;</button>
+              <button type="button" class="btn-tool" data-action="link" title="Link ([text](url))">🔗</button>
+            </div>
+            <div class="toolbar-stats">
+              <span id="composerWordCount">0 words</span>
+            </div>
+          </div>
+
+          <textarea 
+            id="noteContentInput" 
+            class="composer-content-input" 
+            placeholder="Write note or paste thoughts here... (Markdown supported)"
+            rows="4"
+          ></textarea>
+        </div>
+
+        <!-- Tag & Color Bar -->
+        <div class="composer-options">
+          <div class="color-picker" id="colorPickerGroup">
+            <span class="option-label">Color:</span>
+            <button type="button" class="color-dot color-indigo active" data-color="indigo" title="Royal Indigo"></button>
+            <button type="button" class="color-dot color-slate" data-color="slate" title="Obsidian Slate"></button>
+            <button type="button" class="color-dot color-emerald" data-color="emerald" title="Emerald Green"></button>
+            <button type="button" class="color-dot color-amber" data-color="amber" title="Sunset Amber"></button>
+            <button type="button" class="color-dot color-rose" data-color="rose" title="Rose Pink"></button>
+            <button type="button" class="color-dot color-cyan" data-color="cyan" title="Cyan Sky"></button>
+            <button type="button" class="color-dot color-purple" data-color="purple" title="Electric Purple"></button>
+          </div>
+
+          <div class="composer-pin-toggle">
+            <label class="checkbox-label" title="Pin note to the top">
+              <input type="checkbox" id="notePinCheck">
+              <span class="custom-checkbox"></span>
+              <span class="pin-text">Pin 📌</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tag Selection -->
+        <div class="composer-tags-row">
+          <div class="tags-container" id="composerTagsContainer">
+            <!-- Active tag chips will render here -->
+          </div>
+          <div class="tag-input-wrap">
+            <input 
+              type="text" 
+              id="tagQuickInput" 
+              placeholder="+ Add tag (press Enter)" 
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <!-- Composer Action Footer -->
+        <div class="composer-footer">
+          <button id="btnCancelEdit" class="btn-ghost" type="button" style="display: none;">Cancel Edit</button>
+          <button id="btnClearComposer" class="btn-ghost" type="button">Clear</button>
+          <div class="footer-right">
+            <span class="save-shortcut-hint">Ctrl+Enter</span>
+            <button id="btnSaveNote" class="btn-primary" type="button">
+              <span id="btnSaveNoteText">Save Note</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters Bar -->
+    <section class="search-filter-section">
+      <div class="search-box">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search notes, tags, or links... (Press / to search)" 
+          autocomplete="off"
+        >
+        <button id="btnClearSearch" class="btn-clear-search" style="display: none;" title="Clear search">×</button>
+      </div>
+
+      <!-- Filter Chips Row -->
+      <div class="filter-chips" id="filterChipsRow">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="pinned">⭐ Pinned</button>
+        <button class="chip" data-filter="webclips">🌐 Web Clips</button>
+        <!-- Dynamic Tag Chips injected via JS -->
+      </div>
+    </section>
+
+    <!-- Notes List Feed -->
+    <main class="notes-feed" id="notesFeed">
+      <!-- Injected dynamically via popup.js -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state" style="display: none;">
+      <div class="empty-icon-wrap">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+      </div>
+      <h3 id="emptyStateTitle">No notes found</h3>
+      <p id="emptyStateSubtitle">Start typing above or right-click any selected text on the web to clip it instantly!</p>
+      <button id="btnEmptyCreate" class="btn-secondary">Create your first note</button>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
